@@ -109,6 +109,16 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
   page HTML publique, non indexée, active seulement si l'admin l'a activée. Les fichiers restent
   privés : la page génère des URL temporaires (6 h) à chaque ouverture.
 
+## Calendrier
+
+- Onglet d'accueil de l'admin. Vues **Jour / Semaine / Mois**, tous les logements d'un coup
+  (filtre optionnel). Vue, date et filtre sont dans l'URL (`?vue=mois&date=…&logement=…`).
+- Semaine / Mois : frise « une ligne par logement » ; séjours en barres du milieu du jour d'arrivée
+  au milieu du jour de départ (comme Airbnb), empilées si elles se chevauchent ; missions en pastilles.
+  En vue Mois, la frise défile horizontalement avec la colonne des logements fixe.
+- Jour : par logement, départs / arrivées / séjours en cours et missions avec heure et prestataire.
+- Calculs dans `src/features/calendar/calendarUtils.ts` (testés) ; dates manipulées sans fuseau.
+
 ## Points critiques
 
 1. **Règles RLS** (`supabase/migrations/*_socle.sql`) : une policy trop large expose toutes les
@@ -146,7 +156,7 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
 
 ## Feuille de route
 
-1. **Socle** (cette PR) : projet, connexion, rôles, modèle de données, onglets.
+1. **Socle** : projet, connexion, rôles, modèle de données, onglets.
 2. Logements + import iCal Airbnb / Booking + réservations manuelles.
 3. Missions (réservation + logement + prestataire).
 4. Photos / vidéos horodatées + lien partageable au voyageur.
