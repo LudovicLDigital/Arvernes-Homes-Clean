@@ -12,6 +12,7 @@ import { homePathForRole } from './features/auth/authUtils'
 import { RequireRole } from './features/auth/RequireRole'
 import { SetPasswordPage } from './features/auth/SetPasswordPage'
 import { missingEnv } from './lib/env'
+import { CalendarPage } from './features/calendar/CalendarPage'
 import { BookingFormPage } from './features/bookings/BookingFormPage'
 import { MissionDetailPage } from './features/missions/MissionDetailPage'
 import { MissionFormPage } from './features/missions/MissionFormPage'
@@ -20,7 +21,6 @@ import { PropertiesPage } from './features/properties/PropertiesPage'
 import { PropertyDetailPage } from './features/properties/PropertyDetailPage'
 import { PropertyFormPage } from './features/properties/PropertyFormPage'
 import { TeamPage } from './pages/admin/TeamPage'
-import { ComingSoonPage } from './pages/shared/ComingSoonPage'
 import { ProfilePage } from './pages/shared/ProfilePage'
 
 export default function App() {
@@ -71,7 +71,7 @@ function AuthGate() {
             path="calendrier"
             element={
               <RequireRole role="admin">
-                <ComingSoonPage title="Calendrier" />
+                <CalendarPage />
               </RequireRole>
             }
           />

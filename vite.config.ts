@@ -34,7 +34,7 @@ export default defineConfig({
         // Toute navigation retombe sur index.html (routing côté client)…
         navigateFallback: '/index.html',
         // … sauf les routes servies par les fonctions serveur (functions/).
-        navigateFallbackDenylist: [/^\/api\//, /^\/ical\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/ical\//, /^\/etat-des-lieux\//],
       },
     }),
   ],

@@ -15,6 +15,8 @@ import { useAsync } from '../../hooks/useAsync'
 import { formatStay } from '../../lib/dates'
 import type { MissionStatus } from '../../types/database'
 import { useAuth } from '../auth/AuthContext'
+import { MediaSection } from '../media/MediaSection'
+import { ShareSection } from '../media/ShareSection'
 import { getMission, setMissionStatus, type MissionWithContext } from './api'
 import { dayHeading, formatTime, KIND_LABEL, localDayKey, STATUS_LABEL } from './missionUtils'
 
@@ -103,7 +105,13 @@ function MissionDetail({ mission, onChanged }: { mission: MissionWithContext; on
         {mission.instructions && <Info label="Consignes">{mission.instructions}</Info>}
       </Card>
 
-      {/* Photos / vidéos : livrées dans la PR « preuves » */}
+      <MediaSection
+        missionId={mission.id}
+        propertyName={p?.name ?? ''}
+        canAdd={isAdmin || mission.status !== 'done'}
+        canDeleteOwn={mission.status !== 'done'}
+      />
+
 
       {mission.status === 'todo' && (
         <Button busy={busy} onClick={() => changeStatus('in_progress')}>
@@ -138,6 +146,13 @@ function MissionDetail({ mission, onChanged }: { mission: MissionWithContext; on
         </div>
       )}
       {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+      {/* Partage voyageur en bas : l'action principale de l'écran reste le statut. */}
+      {isAdmin && (
+        <div className="mt-8">
+          <ShareSection missionId={mission.id} shareToken={mission.share_token} enabled={mission.share_enabled} onChanged={onChanged} />
+        </div>
+      )}
     </>
   )
 }
