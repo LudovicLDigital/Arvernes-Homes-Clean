@@ -13,6 +13,9 @@ import { RequireRole } from './features/auth/RequireRole'
 import { SetPasswordPage } from './features/auth/SetPasswordPage'
 import { missingEnv } from './lib/env'
 import { BookingFormPage } from './features/bookings/BookingFormPage'
+import { MissionDetailPage } from './features/missions/MissionDetailPage'
+import { MissionFormPage } from './features/missions/MissionFormPage'
+import { MissionsPage } from './features/missions/MissionsPage'
 import { PropertiesPage } from './features/properties/PropertiesPage'
 import { PropertyDetailPage } from './features/properties/PropertyDetailPage'
 import { PropertyFormPage } from './features/properties/PropertyFormPage'
@@ -50,13 +53,19 @@ function AuthGate() {
     )
   }
 
-  const isAdmin = profile.role === 'admin'
   return (
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<Navigate to={homePathForRole(profile.role)} replace />} />
-          <Route path="missions" element={<ComingSoonPage title={isAdmin ? 'Missions' : 'Mes missions'} />} />
+          <Route path="missions">
+            <Route index element={<MissionsPage />} />
+            <Route path=":id" element={<MissionDetailPage />} />
+            <Route element={<RequireRole role="admin" />}>
+              <Route path="nouvelle" element={<MissionFormPage />} />
+              <Route path=":id/modifier" element={<MissionFormPage />} />
+            </Route>
+          </Route>
           <Route path="profil" element={<ProfilePage />} />
           <Route
             path="calendrier"

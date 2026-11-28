@@ -88,11 +88,29 @@ export type MissionMedia = {
  * Construit le triplet Row / Insert / Update attendu par supabase-js.
  * K = colonnes obligatoires à l'insertion (les autres ont une valeur par défaut).
  */
-type TableDef<Row, K extends keyof Row> = {
+type TableDef<Row, K extends keyof Row, R extends Relationship[] = []> = {
   Row: Row
   Insert: Pick<Row, K> & Partial<Omit<Row, K>>
   Update: Partial<Row>
-  Relationships: []
+  Relationships: R
+}
+
+/** Clé étrangère, décrite pour que supabase-js type les jointures (select avec « table(...) »). */
+type Relationship = {
+  foreignKeyName: string
+  columns: string[]
+  isOneToOne: boolean
+  referencedRelation: string
+  referencedColumns: string[]
+}
+
+/** Raccourci : relation « plusieurs → un » sur la colonne `column`. */
+type FK<Name extends string, Column extends string, Target extends string> = {
+  foreignKeyName: Name
+  columns: [Column]
+  isOneToOne: false
+  referencedRelation: Target
+  referencedColumns: ['id']
 }
 
 export type Database = {
@@ -100,9 +118,25 @@ export type Database = {
     Tables: {
       profiles: TableDef<Profile, 'id'>
       properties: TableDef<Property, 'name'>
-      bookings: TableDef<Booking, 'property_id' | 'check_in' | 'check_out'>
-      missions: TableDef<Mission, 'property_id' | 'scheduled_at'>
-      mission_media: TableDef<MissionMedia, 'mission_id' | 'kind' | 'storage_path'>
+      bookings: TableDef<
+        Booking,
+        'property_id' | 'check_in' | 'check_out',
+        [FK<'bookings_property_id_fkey', 'property_id', 'properties'>]
+      >
+      missions: TableDef<
+        Mission,
+        'property_id' | 'scheduled_at',
+        [
+          FK<'missions_property_id_fkey', 'property_id', 'properties'>,
+          FK<'missions_booking_id_fkey', 'booking_id', 'bookings'>,
+          FK<'missions_assignee_id_fkey', 'assignee_id', 'profiles'>,
+        ]
+      >
+      mission_media: TableDef<
+        MissionMedia,
+        'mission_id' | 'kind' | 'storage_path',
+        [FK<'mission_media_mission_id_fkey', 'mission_id', 'missions'>]
+      >
     }
     Views: Record<never, never>
     Functions: {
