@@ -17,6 +17,10 @@ import type { Booking } from '../../types/database'
 import { createBooking, deleteBooking, getBooking, updateBooking } from '../properties/api'
 import { validateBookingForm, type BookingForm } from './bookingUtils'
 import { SourceBadge } from './SourceBadge'
+import { ButtonLink } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
+import { listMissionsForBooking } from '../missions/api'
+import { MissionRow } from '../missions/MissionRow'
 
 export function BookingFormPage() {
   const { id: propertyId = '', bookingId } = useParams()
@@ -109,6 +113,7 @@ function BookingFormInner({ propertyId, booking }: { propertyId: string; booking
           Enregistrer
         </Button>
       </form>
+      {booking && <LinkedMissions bookingId={booking.id} />}
       {booking && !imported && (
         <div className="mt-10 flex flex-col gap-3">
           <Button
@@ -128,5 +133,26 @@ function BookingFormInner({ propertyId, booking }: { propertyId: string; booking
         </div>
       )}
     </>
+  )
+}
+
+/** Missions rattachées à la réservation + bouton pour créer le ménage. */
+function LinkedMissions({ bookingId }: { bookingId: string }) {
+  const { data, error } = useAsync(() => listMissionsForBooking(bookingId), bookingId)
+  return (
+    <section className="mt-10 flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">Missions</h2>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {data && data.length > 0 && (
+        <Card>
+          {data.map((m) => (
+            <MissionRow key={m.id} mission={m} showAssignee />
+          ))}
+        </Card>
+      )}
+      <ButtonLink to={`/missions/nouvelle?reservation=${bookingId}`} variant={data?.length ? 'secondary' : 'primary'}>
+        Créer une mission pour ce séjour
+      </ButtonLink>
+    </section>
   )
 }
