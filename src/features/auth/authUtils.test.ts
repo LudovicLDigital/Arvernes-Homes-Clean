@@ -18,8 +18,8 @@ describe('loginErrorMessage', () => {
   it('traduit les identifiants invalides', () => {
     expect(loginErrorMessage('Invalid login credentials')).toBe('E-mail ou mot de passe incorrect.')
   })
-  it('a un message par défaut', () => {
-    expect(loginErrorMessage('???')).toBe('Connexion impossible. Réessaie.')
+  it('affiche le détail technique en cas d’erreur imprévue', () => {
+    expect(loginErrorMessage('Database error querying schema')).toBe('Connexion impossible (Database error querying schema).')
   })
 })
 
