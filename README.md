@@ -30,7 +30,17 @@ npm run dev                  # http://localhost:5173
 | `VITE_SUPABASE_URL`      | Supabase › Project Settings › API › Project URL | Non       |
 | `VITE_SUPABASE_ANON_KEY` | Supabase › Project Settings › API › `anon` key  | Non (publique par conception, la sécurité est dans la RLS) |
 
+Variables **côté serveur** (fonctions Cloudflare du dossier `functions/`), à saisir dans
+Cloudflare Pages › Settings › Variables and Secrets, type **Secret** :
+
+| Variable                    | Où la trouver / quoi mettre                                   |
+|-----------------------------|---------------------------------------------------------------|
+| `SUPABASE_URL`              | Même valeur que `VITE_SUPABASE_URL`                           |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase › Project Settings › API › `service_role` key (**secrète**) |
+| `CRON_SECRET`               | Une longue chaîne aléatoire inventée (sert à la synchro automatique) |
+
 La clé `service_role` ne doit **jamais** apparaître dans ce repo ni dans le front.
+En local, ces variables vont dans `.dev.vars` (ignoré par Git) pour `npx wrangler pages dev dist`.
 
 ## Commandes
 
@@ -71,6 +81,38 @@ automatiquement avec un Postgres jetable.
    - **Production** → projet Supabase prod ;
    - **Preview** → projet Supabase staging (utilisé par la branche `staging`).
 4. Settings › Builds › Preview branches : inclure `staging`.
+
+### 3. Synchronisation automatique Airbnb / Booking (toutes les 30 min)
+
+Dans Supabase › **SQL Editor**, en remplaçant l'URL du site et le `CRON_SECRET` :
+
+```sql
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+select cron.schedule(
+  'sync-ical',
+  '*/30 * * * *',
+  $$ select net.http_post(
+       url := 'https://TON-SITE.pages.dev/api/sync-ical',
+       headers := '{"Content-Type": "application/json", "x-cron-secret": "TON_CRON_SECRET"}'::jsonb,
+       body := '{}'::jsonb
+     ) $$
+);
+```
+
+`pg_cron` (tâches planifiées) et `pg_net` (requêtes HTTP depuis la base) sont inclus
+dans le plan gratuit. Pour arrêter : `select cron.unschedule('sync-ical');`
+
+## Relier un logement à Airbnb / Booking
+
+1. **Import** (Airbnb/Booking → app) :
+   - Airbnb : Annonce › Disponibilités › Synchroniser les calendriers › **Exporter le calendrier** → copier le lien.
+   - Booking : Extranet › Tarifs et disponibilités › Synchroniser les calendriers › **Exporter** → copier le lien.
+   - Coller chaque lien dans la fiche du logement (Logements › Modifier).
+2. **Export** (app → Airbnb/Booking, pour bloquer les réservations directes) :
+   dans Logements › Modifier, « Copier le lien pour Airbnb » puis le coller dans
+   Airbnb › Importer un calendrier ; idem pour Booking.
 
 ## Ajouter une personne de l'équipe
 

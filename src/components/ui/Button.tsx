@@ -1,7 +1,8 @@
 /**
  * Bouton standard : grande zone tactile (min 48px), variantes principale / secondaire.
  */
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Spinner } from './Spinner'
 
 type Variant = 'primary' | 'secondary' | 'danger'
@@ -19,15 +20,27 @@ const VARIANTS: Record<Variant, string> = {
   danger: 'bg-white text-red-600 ring-1 ring-red-200 active:bg-red-50 dark:bg-zinc-900 dark:ring-red-900',
 }
 
+const BASE =
+  'flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition-colors disabled:cursor-not-allowed'
+
 export function Button({ variant = 'primary', busy = false, disabled, className = '', children, ...rest }: Props) {
   return (
     <button
       {...rest}
       disabled={disabled || busy}
-      className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
+      className={`${BASE} ${VARIANTS[variant]} ${className}`}
     >
       {busy && <Spinner small />}
       {children}
     </button>
+  )
+}
+
+/** Lien de navigation qui a l'apparence d'un bouton (évite un <button> dans un <a>). */
+export function ButtonLink({ to, variant = 'primary', children }: { to: string; variant?: Variant; children: ReactNode }) {
+  return (
+    <Link to={to} className={`${BASE} ${VARIANTS[variant]}`}>
+      {children}
+    </Link>
   )
 }

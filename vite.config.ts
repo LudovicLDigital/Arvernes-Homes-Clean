@@ -33,8 +33,8 @@ export default defineConfig({
       workbox: {
         // Toute navigation retombe sur index.html (routing côté client)…
         navigateFallback: '/index.html',
-        // … sauf les futurs liens publics voyageur, servis tels quels.
-        navigateFallbackDenylist: [/^\/api\//],
+        // … sauf les routes servies par les fonctions serveur (functions/).
+        navigateFallbackDenylist: [/^\/api\//, /^\/ical\//],
       },
     }),
   ],
