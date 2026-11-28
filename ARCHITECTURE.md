@@ -87,6 +87,15 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
 - **Export** (`functions/ical/[file].ts`) : URL secrète par logement ; `?exclude=airbnb` pour le lien
   donné à Airbnb (il ne réimporte pas ses propres résas), idem Booking. Seulement des dates, aucun nom.
 
+## Missions
+
+- Créées par l'admin depuis l'onglet Missions ou depuis une réservation
+  (« Créer une mission pour ce séjour » : logement + séjour pré-remplis, jour du départ à 11h).
+- Cycle : **À faire → En cours → Terminée** (avec compte rendu). Un admin peut rouvrir.
+- Le prestataire ne voit que ses missions ; l'écran lui montre adresse (lien Plans), notes du logement
+  (codes d'accès…), dates du séjour, nb de voyageurs et consignes.
+- Mission non attribuée = signalée en rouge dans la liste admin.
+
 ## Points critiques
 
 1. **Règles RLS** (`supabase/migrations/*_socle.sql`) : une policy trop large expose toutes les
@@ -103,7 +112,10 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
    qui casse (couvert par `src/lib/ical.test.ts`).
 5. **Fonctions serveur** = clé `service_role` (contourne la RLS) : chaque fonction vérifie l'appelant
    (`requireAdminOrCron`) ou un jeton secret. Toute nouvelle fonction doit faire de même.
-6. **Migrations appliquées à la main** (SQL Editor) pour l'instant : penser à les jouer sur staging
+6. **Notes du logement visibles par le prestataire** : la RLS donne accès à la ligne `properties` entière
+   pour les logements où il a une mission, y compris les liens iCal. Risque faible (des dates seulement),
+   à cloisonner dans une table séparée si l'app est commercialisée.
+7. **Migrations appliquées à la main** (SQL Editor) pour l'instant : penser à les jouer sur staging
    puis sur prod au moment du merge.
 
 ## Limites des offres gratuites
