@@ -1,0 +1,117 @@
+/**
+ * Types TypeScript de la base Supabase (miroir de supabase/migrations).
+ *
+ * Écrits à la main au format de `supabase gen types typescript`.
+ * Quand un projet Supabase est relié, on peut les régénérer avec :
+ *   npx supabase gen types typescript --project-id <id> > src/types/database.ts
+ * ⚠️ À mettre à jour à chaque nouvelle migration.
+ */
+
+export type AppRole = 'admin' | 'cleaner'
+export type BookingSource = 'airbnb' | 'booking' | 'manual' | 'other'
+export type BookingStatus = 'confirmed' | 'cancelled'
+export type MissionKind = 'cleaning' | 'checkin_inspection' | 'checkout_inspection' | 'other'
+export type MissionStatus = 'todo' | 'in_progress' | 'done'
+export type MediaKind = 'photo' | 'video'
+
+export type Profile = {
+  id: string
+  full_name: string
+  phone: string | null
+  role: AppRole
+  created_at: string
+}
+
+export type Property = {
+  id: string
+  name: string
+  address: string | null
+  color: string
+  ical_airbnb_url: string | null
+  ical_booking_url: string | null
+  notes: string | null
+  archived: boolean
+  created_at: string
+}
+
+export type Booking = {
+  id: string
+  property_id: string
+  source: BookingSource
+  external_uid: string | null
+  guest_name: string | null
+  /** Date d'arrivée (AAAA-MM-JJ) */
+  check_in: string
+  /** Date de départ (AAAA-MM-JJ), exclusive */
+  check_out: string
+  guests_count: number | null
+  notes: string | null
+  status: BookingStatus
+  created_at: string
+  updated_at: string
+}
+
+export type Mission = {
+  id: string
+  property_id: string
+  booking_id: string | null
+  assignee_id: string | null
+  kind: MissionKind
+  scheduled_at: string
+  status: MissionStatus
+  instructions: string | null
+  report: string | null
+  completed_at: string | null
+  share_token: string
+  share_enabled: boolean
+  created_at: string
+  updated_at: string
+}
+
+export type MissionMedia = {
+  id: string
+  mission_id: string
+  uploaded_by: string | null
+  kind: MediaKind
+  storage_path: string
+  taken_at: string | null
+  uploaded_at: string
+  size_bytes: number | null
+  caption: string | null
+}
+
+/**
+ * Construit le triplet Row / Insert / Update attendu par supabase-js.
+ * K = colonnes obligatoires à l'insertion (les autres ont une valeur par défaut).
+ */
+type TableDef<Row, K extends keyof Row> = {
+  Row: Row
+  Insert: Pick<Row, K> & Partial<Omit<Row, K>>
+  Update: Partial<Row>
+  Relationships: []
+}
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: TableDef<Profile, 'id'>
+      properties: TableDef<Property, 'name'>
+      bookings: TableDef<Booking, 'property_id' | 'check_in' | 'check_out'>
+      missions: TableDef<Mission, 'property_id' | 'scheduled_at'>
+      mission_media: TableDef<MissionMedia, 'mission_id' | 'kind' | 'storage_path'>
+    }
+    Views: Record<never, never>
+    Functions: {
+      is_admin: { Args: Record<never, never>; Returns: boolean }
+    }
+    Enums: {
+      app_role: AppRole
+      booking_source: BookingSource
+      booking_status: BookingStatus
+      mission_kind: MissionKind
+      mission_status: MissionStatus
+      media_kind: MediaKind
+    }
+    CompositeTypes: Record<never, never>
+  }
+}
