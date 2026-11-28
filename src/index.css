@@ -1,0 +1,24 @@
+/*
+ * Styles globaux : Tailwind CSS v4 + tokens du design system.
+ * Une seule couleur d'accent (« accent », teal) + neutres « zinc ».
+ * Le mode sombre suit le réglage du système (prefers-color-scheme).
+ */
+@import "tailwindcss";
+
+@theme {
+  --color-accent-50: #f0fdfa;
+  --color-accent-100: #ccfbf1;
+  --color-accent-500: #14b8a6;
+  --color-accent-600: #0d9488;
+  --color-accent-700: #0f766e;
+}
+
+html {
+  /* Évite le zoom automatique d'iOS sur les champs < 16px */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
