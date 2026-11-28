@@ -96,6 +96,19 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
   (codes d'accès…), dates du séjour, nb de voyageurs et consignes.
 - Mission non attribuée = signalée en rouge dans la liste admin.
 
+## Photos / vidéos et lien voyageur
+
+- Stockage : **Supabase Storage**, bucket privé `mission-media`, un dossier par mission
+  (`<mission_id>/<uuid>.jpg`). Les droits sur les fichiers suivent ceux des missions
+  (policies sur `storage.objects`, testées dans `supabase/tests/30_preuves_test.sql`).
+- **Photos** réduites à 1600 px en JPEG (~300 Ko) dans le navigateur avant envoi, avec un
+  **bandeau incrusté** « logement · date heure » (`src/features/media/imageProcessing.ts`).
+- **Vidéos** envoyées telles quelles, 50 Mo max par fichier (limite du plan gratuit) ≈ 30-45 s en 1080p.
+- **Horodatage qui fait foi** : `mission_media.uploaded_at`, posé par le serveur (non modifiable).
+- **Lien voyageur** : `/etat-des-lieux/<share_token>` (fonction `functions/etat-des-lieux/[token].ts`),
+  page HTML publique, non indexée, active seulement si l'admin l'a activée. Les fichiers restent
+  privés : la page génère des URL temporaires (6 h) à chaque ouverture.
+
 ## Points critiques
 
 1. **Règles RLS** (`supabase/migrations/*_socle.sql`) : une policy trop large expose toutes les
@@ -115,7 +128,10 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
 6. **Notes du logement visibles par le prestataire** : la RLS donne accès à la ligne `properties` entière
    pour les logements où il a une mission, y compris les liens iCal. Risque faible (des dates seulement),
    à cloisonner dans une table séparée si l'app est commercialisée.
-7. **Migrations appliquées à la main** (SQL Editor) pour l'instant : penser à les jouer sur staging
+7. **Quota de stockage (1 Go)** : surtout consommé par les vidéos. Surveiller Supabase › Storage.
+   Pistes si ça sature : passer les fichiers sur Cloudflare R2 (10 Go gratuits), ou purger les médias
+   des missions de plus de N mois.
+8. **Migrations appliquées à la main** (SQL Editor) pour l'instant : penser à les jouer sur staging
    puis sur prod au moment du merge.
 
 ## Limites des offres gratuites
