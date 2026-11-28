@@ -10,7 +10,9 @@ export function loginErrorMessage(raw: string): string {
   if (/invalid login credentials/i.test(raw)) return 'E-mail ou mot de passe incorrect.'
   if (/email not confirmed/i.test(raw)) return "Ce compte n'est pas encore activé."
   if (/fetch|network/i.test(raw)) return 'Pas de connexion internet.'
-  return 'Connexion impossible. Réessaie.'
+  if (/rate limit|too many/i.test(raw)) return 'Trop de tentatives, réessaie dans quelques minutes.'
+  // Cas imprévu : on affiche le message technique pour pouvoir diagnostiquer.
+  return `Connexion impossible (${raw || 'erreur inconnue'}).`
 }
 
 /** Vérifie un nouveau mot de passe ; renvoie un message d'erreur ou null si valide. */
