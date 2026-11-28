@@ -31,3 +31,5 @@ dist-ssr
 # Supabase CLI
 supabase/.temp
 supabase/.branches
+.dev.vars
+.wrangler

@@ -12,6 +12,10 @@ import { homePathForRole } from './features/auth/authUtils'
 import { RequireRole } from './features/auth/RequireRole'
 import { SetPasswordPage } from './features/auth/SetPasswordPage'
 import { missingEnv } from './lib/env'
+import { BookingFormPage } from './features/bookings/BookingFormPage'
+import { PropertiesPage } from './features/properties/PropertiesPage'
+import { PropertyDetailPage } from './features/properties/PropertyDetailPage'
+import { PropertyFormPage } from './features/properties/PropertyFormPage'
 import { TeamPage } from './pages/admin/TeamPage'
 import { ComingSoonPage } from './pages/shared/ComingSoonPage'
 import { ProfilePage } from './pages/shared/ProfilePage'
@@ -62,14 +66,14 @@ function AuthGate() {
               </RequireRole>
             }
           />
-          <Route
-            path="logements"
-            element={
-              <RequireRole role="admin">
-                <ComingSoonPage title="Logements" />
-              </RequireRole>
-            }
-          />
+          <Route path="logements" element={<RequireRole role="admin" />}>
+            <Route index element={<PropertiesPage />} />
+            <Route path="nouveau" element={<PropertyFormPage />} />
+            <Route path=":id" element={<PropertyDetailPage />} />
+            <Route path=":id/modifier" element={<PropertyFormPage />} />
+            <Route path=":id/reservations/nouvelle" element={<BookingFormPage />} />
+            <Route path=":id/reservations/:bookingId" element={<BookingFormPage />} />
+          </Route>
           <Route
             path="equipe"
             element={
