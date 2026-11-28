@@ -32,6 +32,10 @@ export type Property = {
   notes: string | null
   archived: boolean
   created_at: string
+  /** Jeton secret de l'URL d'export iCal */
+  ical_export_token: string
+  last_synced_at: string | null
+  last_sync_error: string | null
 }
 
 export type Booking = {

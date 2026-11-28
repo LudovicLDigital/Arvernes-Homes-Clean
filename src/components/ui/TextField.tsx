@@ -17,7 +17,7 @@ export function TextField({ label, className = '', ...rest }: Props) {
       <input
         id={id}
         {...rest}
-        className="min-h-12 rounded-xl bg-white px-4 text-base ring-1 ring-zinc-300 outline-none focus:ring-2 focus:ring-accent-600 dark:bg-zinc-900 dark:ring-zinc-700"
+        className="min-h-12 rounded-xl bg-white px-4 text-base ring-1 ring-zinc-300 outline-none focus:ring-2 focus:ring-accent-600 disabled:opacity-60 dark:bg-zinc-900 dark:ring-zinc-700"
       />
     </div>
   )

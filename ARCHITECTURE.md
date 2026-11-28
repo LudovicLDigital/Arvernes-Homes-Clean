@@ -12,6 +12,11 @@ Supabase (gratuit)
  └─ Storage   : photos / vidéos des missions (PR « preuves »)
 
 Cloudflare Pages : héberge les fichiers statiques de l'app (main = prod, staging = staging)
+ └─ Functions (dossier functions/, petites fonctions serveur, clé service_role) :
+     ├─ POST /api/sync-ical    : importe les flux iCal Airbnb / Booking
+     └─ GET  /ical/<jeton>.ics : exporte les réservations d'un logement en iCal
+
+Supabase pg_cron ──toutes les 30 min──▶ POST /api/sync-ical (en-tête x-cron-secret)
 ```
 
 Il n'y a **pas de serveur applicatif** : le front parle directement à Supabase.
@@ -32,6 +37,9 @@ dans `supabase/migrations/` et testée dans `supabase/tests/`.
 | oxlint | Linter fourni par le gabarit Vite actuel, beaucoup plus rapide qu'ESLint. |
 | Vitest | Tests unitaires, même config que Vite. |
 | Cloudflare Pages | Gratuit **et** usage commercial autorisé (contrairement à Vercel Hobby). |
+| Cloudflare Pages Functions | Petites fonctions serveur déployées automatiquement avec le site (même repo, même push). Nécessaires car le navigateur ne peut pas lire les flux iCal Airbnb/Booking (CORS) et ne doit pas avoir la clé `service_role`. |
+| Synchro par **iCal** | Les API officielles Airbnb / Booking sont réservées aux partenaires agréés. L'iCal est gratuit, mais ne donne que les **dates** (pas de nom de voyageur ni de prix) et se met à jour avec 30 min à 2 h de retard côté plateformes. |
+| pg_cron + pg_net (Supabase) | Déclenche la synchro toutes les 30 min sans service supplémentaire (Cloudflare Pages n'a pas de tâches planifiées). |
 
 ## Modèle de données
 
@@ -68,6 +76,17 @@ Les appels sans utilisateur (éditeur SQL du dashboard, futures fonctions serveu
 
 Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : **elles ne protègent rien**.
 
+## Synchronisation iCal
+
+- **Import** (`functions/api/sync-ical.ts` + `src/lib/ical.ts`) : pour chaque logement et chaque flux,
+  les événements sont rapprochés par leur `UID` : création, mise à jour des dates, et passage en
+  « annulée » des réservations **à venir** qui ont disparu du flux. Les blocages manuels Airbnb
+  (« Not available ») sont ignorés. Booking ne distingue pas blocage et réservation : tout est importé.
+- Les champs saisis dans l'app (nom du voyageur, nb de personnes, notes) ne sont jamais écrasés.
+  Les dates et le statut d'une résa importée sont verrouillés en base (trigger `guard_imported_booking`).
+- **Export** (`functions/ical/[file].ts`) : URL secrète par logement ; `?exclude=airbnb` pour le lien
+  donné à Airbnb (il ne réimporte pas ses propres résas), idem Booking. Seulement des dates, aucun nom.
+
 ## Points critiques
 
 1. **Règles RLS** (`supabase/migrations/*_socle.sql`) : une policy trop large expose toutes les
@@ -78,7 +97,13 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
    prestataire (il ne verrait rien sans mission, mais c'est à éviter).
 3. **Types `src/types/database.ts`** écrits à la main : à tenir synchronisés avec les migrations
    (ou régénérer via `supabase gen types`).
-4. **Migrations appliquées à la main** (SQL Editor) pour l'instant : penser à les jouer sur staging
+4. **Synchro iCal** : si un flux renvoie une erreur ou autre chose que de l'iCal, la synchro de ce
+   flux est abandonnée sans rien modifier (sinon toutes les résas futures seraient « annulées »).
+   L'erreur s'affiche sur le logement. Si Airbnb/Booking changent leur format, c'est `src/lib/ical.ts`
+   qui casse (couvert par `src/lib/ical.test.ts`).
+5. **Fonctions serveur** = clé `service_role` (contourne la RLS) : chaque fonction vérifie l'appelant
+   (`requireAdminOrCron`) ou un jeton secret. Toute nouvelle fonction doit faire de même.
+6. **Migrations appliquées à la main** (SQL Editor) pour l'instant : penser à les jouer sur staging
    puis sur prod au moment du merge.
 
 ## Limites des offres gratuites
@@ -89,6 +114,7 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
 | Supabase Free | Projet **mis en pause après 7 jours sans activité** | Si personne n'utilise l'app une semaine, il faut la relancer depuis le dashboard. |
 | Supabase Free | E-mails d'auth très limités (quelques-uns par heure) | D'où les mots de passe créés par le manager plutôt que des invitations. |
 | Cloudflare Pages Free | 500 builds/mois | Large pour ce projet. |
+| Cloudflare Functions Free | 100 000 requêtes/jour | Synchro toutes les 30 min = 48/jour + appels Airbnb/Booking à l'export : très large. |
 
 ## Feuille de route
 
