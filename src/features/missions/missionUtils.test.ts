@@ -1,6 +1,6 @@
 /** Tests des utilitaires de missions. */
 import { describe, expect, it } from 'vitest'
-import { dayHeading, defaultCleaningTime, fromLocalInput, groupByDay, toLocalInput } from './missionUtils'
+import { dayHeading, defaultCleaningTime, fromLocalInput, groupByDay, toLocalInput, guestsLabel } from './missionUtils'
 
 describe('missionUtils', () => {
   it('fait l’aller-retour heure locale ↔ ISO', () => {
@@ -21,5 +21,13 @@ describe('missionUtils', () => {
     expect(dayHeading('2026-12-05', now)).toBe("Aujourd'hui")
     expect(dayHeading('2026-12-06', now)).toBe('Demain')
     expect(dayHeading('2026-12-08', now)).toBe('Mardi 8 décembre')
+  })
+})
+
+describe('guestsLabel', () => {
+  it('accorde au pluriel et ignore une valeur inconnue', () => {
+    expect(guestsLabel(1)).toBe('1 voyageur')
+    expect(guestsLabel(4)).toBe('4 voyageurs')
+    expect(guestsLabel(null)).toBeNull()
   })
 })

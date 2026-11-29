@@ -89,12 +89,25 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
 
 ## Missions
 
-- Créées par l'admin depuis l'onglet Missions ou depuis une réservation
+- **Ménage automatique** : chaque réservation confirmée à venir (iCal ou saisie à la main) crée sa
+  mission de ménage le jour du départ, à l'heure réglée sur le logement (11h par défaut, heure de Paris),
+  attribuée au **prestataire par défaut** du logement, sinon « À attribuer ». Tout se fait en base
+  (triggers de `20261129000000_missions_auto.sql`), donc ça marche pour la synchro comme pour l'app :
+  - résa annulée ou supprimée → la mission auto encore « À faire » est supprimée ; reconfirmée → recréée ;
+  - date de départ modifiée → la mission suit ;
+  - prestataire par défaut / heure changés sur le logement → répercutés sur les missions auto à venir
+    encore « À faire » (une attribution faite à la main n'est pas écrasée) ;
+  - une mission commencée ou terminée n'est jamais modifiée automatiquement ;
+  - une seule mission auto par résa (index unique), les résas passées n'en créent pas.
+- Missions supplémentaires créées par l'admin depuis l'onglet Missions ou depuis une réservation
   (« Créer une mission pour ce séjour » : logement + séjour pré-remplis, jour du départ à 11h).
+- **Nombre de voyageurs** : iCal ne le donne pas. L'admin le saisit sur la réservation ; il s'affiche
+  en gros sur la mission (« 4 voyageurs ») et dans les listes (« · 4 pers. »). S'il manque, la mission
+  propose à l'admin un lien « Renseigner le nombre de voyageurs ».
 - Cycle : **À faire → En cours → Terminée** (avec compte rendu). Un admin peut rouvrir.
 - Le prestataire ne voit que ses missions ; l'écran lui montre adresse (lien Plans), notes du logement
   (codes d'accès…), dates du séjour, nb de voyageurs et consignes.
-- Mission non attribuée = signalée en rouge dans la liste admin.
+- Mission « À attribuer » = signalée en rouge dans la liste admin.
 
 ## Photos / vidéos et lien voyageur
 

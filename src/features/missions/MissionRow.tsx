@@ -13,6 +13,7 @@ const STATUS_STYLE = {
 
 export function MissionRow({ mission, showAssignee }: { mission: MissionWithContext; showAssignee: boolean }) {
   const unassigned = showAssignee && !mission.assignee
+  const guests = mission.booking?.status === 'confirmed' ? mission.booking.guests_count : null
   return (
     <Link to={`/missions/${mission.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-zinc-50 dark:active:bg-zinc-800">
       <span className="w-12 shrink-0 text-sm font-semibold tabular-nums">{formatTime(mission.scheduled_at)}</span>
@@ -21,7 +22,8 @@ export function MissionRow({ mission, showAssignee }: { mission: MissionWithCont
         <p className="truncate font-medium">{mission.property?.name ?? 'Logement'}</p>
         <p className={`truncate text-sm ${unassigned ? 'font-medium text-red-600 dark:text-red-400' : 'text-zinc-500 dark:text-zinc-400'}`}>
           {KIND_LABEL[mission.kind]}
-          {showAssignee && ` · ${mission.assignee?.full_name || 'Non attribuée'}`}
+          {guests ? ` · ${guests} pers.` : ''}
+          {showAssignee && ` · ${mission.assignee?.full_name || 'À attribuer'}`}
         </p>
       </div>
       <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[mission.status]}`}>{STATUS_LABEL[mission.status]}</span>

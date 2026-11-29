@@ -113,6 +113,8 @@ dans le plan gratuit. Pour arrêter : `select cron.unschedule('sync-ical');`
 2. **Export** (app → Airbnb/Booking, pour bloquer les réservations directes) :
    dans Logements › Modifier, « Copier le lien pour Airbnb » puis le coller dans
    Airbnb › Importer un calendrier ; idem pour Booking.
+3. **Ménage automatique** : dans Logements › Modifier, choisir le **prestataire par défaut** et l'**heure du
+   ménage**. Chaque réservation créera alors sa mission de ménage, déjà attribuée.
 
 ## Ajouter une personne de l'équipe
 

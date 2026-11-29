@@ -34,8 +34,11 @@ export function validatePropertyInput(form: PropertyInput): { input: PropertyInp
     ical_airbnb_url: clean(form.ical_airbnb_url)?.replace(/^webcal:/i, 'https:') ?? null,
     ical_booking_url: clean(form.ical_booking_url)?.replace(/^webcal:/i, 'https:') ?? null,
     notes: clean(form.notes),
+    default_assignee_id: form.default_assignee_id || null,
+    cleaning_time: form.cleaning_time.slice(0, 5),
   }
   if (!input.name) return { input, error: 'Le nom est obligatoire.' }
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.cleaning_time)) return { input, error: "L'heure du ménage est invalide." }
   for (const url of [input.ical_airbnb_url, input.ical_booking_url]) {
     if (url && !isHttpsUrl(url)) return { input, error: 'Un lien iCal doit commencer par https://' }
   }
