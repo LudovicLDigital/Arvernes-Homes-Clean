@@ -9,24 +9,32 @@ import { BackLink } from '../../components/BackLink'
 import { PageTitle } from '../../components/PageTitle'
 import { Button } from '../../components/ui/Button'
 import { ErrorState, LoadingState } from '../../components/ui/States'
+import { Select } from '../../components/ui/Select'
 import { TextArea } from '../../components/ui/TextArea'
 import { TextField } from '../../components/ui/TextField'
 import { useAsync } from '../../hooks/useAsync'
 import type { Property } from '../../types/database'
+import { listAssignees, type Assignee } from '../missions/api'
 import { archiveProperty, exportUrl, getProperty, saveProperty, syncIcal, type PropertyInput } from './api'
 import { PROPERTY_COLORS, validatePropertyInput } from './propertyUtils'
 
 export function PropertyFormPage() {
   const { id } = useParams()
-  const { data, error, loading } = useAsync(async () => (id ? getProperty(id) : null), id ?? 'new')
+  const { data, error, loading } = useAsync(
+    async () => {
+      const [property, assignees] = await Promise.all([id ? getProperty(id) : null, listAssignees()])
+      return { property, assignees }
+    },
+    id ?? 'new',
+  )
 
-  if (id && loading) return <LoadingState />
-  if (error) return <ErrorState message={error} />
+  if (loading) return <LoadingState />
+  if (error || !data) return <ErrorState message={error ?? 'Erreur'} />
   // key : réinitialise le formulaire si on passe d'un logement à un autre.
-  return <PropertyForm key={id ?? 'new'} property={data} />
+  return <PropertyForm key={id ?? 'new'} property={data.property} assignees={data.assignees} />
 }
 
-function PropertyForm({ property }: { property: Property | null }) {
+function PropertyForm({ property, assignees }: { property: Property | null; assignees: Assignee[] }) {
   const navigate = useNavigate()
   const [form, setForm] = useState<PropertyInput>({
     name: property?.name ?? '',
@@ -35,6 +43,8 @@ function PropertyForm({ property }: { property: Property | null }) {
     ical_airbnb_url: property?.ical_airbnb_url ?? '',
     ical_booking_url: property?.ical_booking_url ?? '',
     notes: property?.notes ?? '',
+    default_assignee_id: property?.default_assignee_id ?? '',
+    cleaning_time: (property?.cleaning_time ?? '11:00').slice(0, 5),
   })
   const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
@@ -121,6 +131,32 @@ function PropertyForm({ property }: { property: Property | null }) {
           value={form.ical_booking_url ?? ''}
           onChange={(e) => set('ical_booking_url', e.target.value)}
         />
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">Ménage automatique</legend>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Chaque réservation crée un ménage le jour du départ. Sans prestataire par défaut, il reste « à attribuer ».
+          </p>
+          <Select
+            label="Prestataire par défaut"
+            value={form.default_assignee_id ?? ''}
+            onChange={(e) => set('default_assignee_id', e.target.value)}
+          >
+            <option value="">Aucun (à attribuer)</option>
+            {assignees.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.full_name || 'Sans nom'}
+                {a.role === 'admin' ? ' (manager)' : ''}
+              </option>
+            ))}
+          </Select>
+          <TextField
+            label="Heure du ménage"
+            type="time"
+            required
+            value={form.cleaning_time}
+            onChange={(e) => set('cleaning_time', e.target.value)}
+          />
+        </fieldset>
         <TextArea label="Notes (codes d'accès, consignes…)" value={form.notes ?? ''} onChange={(e) => set('notes', e.target.value)} />
 
         {formError && <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>}

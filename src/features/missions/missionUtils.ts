@@ -70,3 +70,9 @@ export function groupByDay<T extends { scheduled_at: string }>(items: T[]): { da
   }
   return groups
 }
+
+/** « 1 voyageur », « 3 voyageurs », ou null si inconnu. */
+export function guestsLabel(count: number | null | undefined): string | null {
+  if (!count) return null
+  return `${count} voyageur${count > 1 ? 's' : ''}`
+}

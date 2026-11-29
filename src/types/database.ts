@@ -36,6 +36,10 @@ export type Property = {
   ical_export_token: string
   last_synced_at: string | null
   last_sync_error: string | null
+  /** Prestataire à qui les ménages auto sont attribués (null = « à attribuer ») */
+  default_assignee_id: string | null
+  /** Heure du ménage le jour du départ (HH:MM:SS, heure de Paris) */
+  cleaning_time: string
 }
 
 export type Booking = {
@@ -68,6 +72,8 @@ export type Mission = {
   completed_at: string | null
   share_token: string
   share_enabled: boolean
+  /** Mission créée automatiquement à partir d'une réservation */
+  auto_created: boolean
   created_at: string
   updated_at: string
 }

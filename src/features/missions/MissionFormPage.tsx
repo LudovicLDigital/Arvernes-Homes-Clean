@@ -147,7 +147,7 @@ function MissionForm({ mission, prefill, properties, assignees }: FormData) {
         </Select>
         <TextField label="Date et heure" type="datetime-local" required value={when} onChange={(e) => setWhen(e.target.value)} />
         <Select label="Prestataire" value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}>
-          <option value="">Non attribuée</option>
+          <option value="">À attribuer</option>
           {assignees.map((a) => (
             <option key={a.id} value={a.id}>
               {a.full_name || 'Sans nom'}

@@ -60,7 +60,7 @@ export function DayView({
                   {m.status === 'done' ? '✓ ' : '🧹 '}
                   {KIND_LABEL[m.kind]} ·{' '}
                   <span className={m.assignee ? '' : 'font-medium text-red-600 dark:text-red-400'}>
-                    {m.assignee?.full_name || 'Non attribuée'}
+                    {m.assignee?.full_name || 'À attribuer'}
                   </span>
                 </span>
               </Link>

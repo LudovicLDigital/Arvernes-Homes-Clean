@@ -98,7 +98,9 @@ export async function setMissionStatus(id: string, status: MissionStatus, report
 }
 
 /** Prestataires (pour le choix d'attribution). Les admins peuvent aussi faire des missions. */
-export async function listAssignees(): Promise<Pick<Profile, 'id' | 'full_name' | 'role'>[]> {
+export type Assignee = Pick<Profile, 'id' | 'full_name' | 'role'>
+
+export async function listAssignees(): Promise<Assignee[]> {
   const { data, error } = await supabase.from('profiles').select('id, full_name, role').order('full_name')
   if (error) throw new Error("Impossible de charger l'équipe.")
   return data

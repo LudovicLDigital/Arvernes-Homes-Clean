@@ -18,7 +18,7 @@ import { useAuth } from '../auth/AuthContext'
 import { MediaSection } from '../media/MediaSection'
 import { ShareSection } from '../media/ShareSection'
 import { getMission, setMissionStatus, type MissionWithContext } from './api'
-import { dayHeading, formatTime, KIND_LABEL, localDayKey, STATUS_LABEL } from './missionUtils'
+import { dayHeading, formatTime, guestsLabel, KIND_LABEL, localDayKey, STATUS_LABEL } from './missionUtils'
 
 export function MissionDetailPage() {
   const { id = '' } = useParams()
@@ -93,15 +93,28 @@ function MissionDetail({ mission, onChanged }: { mission: MissionWithContext; on
         {b && (
           <Info label="Séjour">
             {formatStay(b.check_in, b.check_out)}
-            {(b.guest_name || b.guests_count) && (
-              <span className="block text-sm text-zinc-500 dark:text-zinc-400">
-                {[b.guest_name, b.guests_count ? `${b.guests_count} voyageurs` : null].filter(Boolean).join(' · ')}
-              </span>
+            {b.guest_name && <span className="block text-sm text-zinc-500 dark:text-zinc-400">{b.guest_name}</span>}
+          </Info>
+        )}
+        {b && (
+          <Info label="Voyageurs">
+            {b.guests_count ? (
+              <span className="text-lg font-semibold">{guestsLabel(b.guests_count)}</span>
+            ) : (
+              <span className="text-zinc-500 dark:text-zinc-400">Nombre non renseigné</span>
+            )}
+            {!b.guests_count && isAdmin && (
+              <Link
+                to={`/logements/${mission.property_id}/reservations/${b.id}`}
+                className="mt-1 block text-accent-700 underline-offset-4 active:underline dark:text-accent-500"
+              >
+                Renseigner le nombre de voyageurs
+              </Link>
             )}
             {b.status === 'cancelled' && <span className="block text-sm font-medium text-red-600">Réservation annulée</span>}
           </Info>
         )}
-        {isAdmin && <Info label="Prestataire">{mission.assignee?.full_name || 'Non attribuée'}</Info>}
+        {isAdmin && <Info label="Prestataire">{mission.assignee?.full_name || 'À attribuer'}</Info>}
         {mission.instructions && <Info label="Consignes">{mission.instructions}</Info>}
       </Card>
 

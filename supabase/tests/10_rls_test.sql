@@ -143,7 +143,9 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 do $$ begin
   assert public.is_admin(), 'admin non reconnu';
-  assert (select count(*) from public.missions) = 2;
+  -- (les 2 résas ont aussi créé leur mission auto, cf. 40_missions_auto_test)
+  assert (select count(*) from public.missions where not auto_created) = 2;
+  assert (select count(*) from public.missions where auto_created) = 2;
   assert (select count(*) from public.properties) = 2;
   assert (select count(*) from public.profiles) = 3;
   assert (select count(*) from public.mission_media) = 1;
