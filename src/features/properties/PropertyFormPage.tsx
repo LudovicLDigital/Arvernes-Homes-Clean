@@ -15,6 +15,7 @@ import { useAsync } from '../../hooks/useAsync'
 import type { Property } from '../../types/database'
 import { archiveProperty, exportUrl, getProperty, saveProperty, syncIcal, type PropertyInput } from './api'
 import { PROPERTY_COLORS, validatePropertyInput } from './propertyUtils'
+import { driveFolderUrl } from '../media/driveRules'
 
 export function PropertyFormPage() {
   const { id } = useParams()
@@ -35,6 +36,7 @@ function PropertyForm({ property }: { property: Property | null }) {
     ical_airbnb_url: property?.ical_airbnb_url ?? '',
     ical_booking_url: property?.ical_booking_url ?? '',
     notes: property?.notes ?? '',
+    drive_folder_id: property?.drive_folder_id ? driveFolderUrl(property.drive_folder_id) : '',
   })
   const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
@@ -120,6 +122,14 @@ function PropertyForm({ property }: { property: Property | null }) {
           placeholder="https://admin.booking.com/hotel/hoteladmin/ical.html?…"
           value={form.ical_booking_url ?? ''}
           onChange={(e) => set('ical_booking_url', e.target.value)}
+        />
+        <TextField
+          label="Dossier Google Drive voyageurs (optionnel)"
+          type="url"
+          inputMode="url"
+          placeholder="https://drive.google.com/drive/folders/…"
+          value={form.drive_folder_id ?? ''}
+          onChange={(e) => set('drive_folder_id', e.target.value)}
         />
         <TextArea label="Notes (codes d'accès, consignes…)" value={form.notes ?? ''} onChange={(e) => set('notes', e.target.value)} />
 

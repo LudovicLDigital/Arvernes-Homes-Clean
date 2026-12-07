@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase'
 import type { Booking, Property } from '../../types/database'
 
 /** Champs modifiables d'un logement depuis le formulaire. */
-export type PropertyInput = Pick<Property, 'name' | 'address' | 'color' | 'ical_airbnb_url' | 'ical_booking_url' | 'notes'>
+export type PropertyInput = Pick<Property, 'name' | 'address' | 'color' | 'ical_airbnb_url' | 'ical_booking_url' | 'notes' | 'drive_folder_id'>
 
 /** Champs modifiables d'une réservation depuis le formulaire. */
 export type BookingInput = Pick<Booking, 'check_in' | 'check_out' | 'guest_name' | 'guests_count' | 'notes' | 'status'>

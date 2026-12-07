@@ -13,6 +13,8 @@ export type BookingStatus = 'confirmed' | 'cancelled'
 export type MissionKind = 'cleaning' | 'checkin_inspection' | 'checkout_inspection' | 'other'
 export type MissionStatus = 'todo' | 'in_progress' | 'done'
 export type MediaKind = 'photo' | 'video'
+/** Où est stocké le fichier d'un média : Supabase Storage ou dossier Google Drive « voyageurs ». */
+export type MediaStorage = 'supabase' | 'drive'
 
 export type Profile = {
   id: string
@@ -36,6 +38,8 @@ export type Property = {
   ical_export_token: string
   last_synced_at: string | null
   last_sync_error: string | null
+  /** Dossier Google Drive « voyageurs » (identifiant), null = pas de Drive */
+  drive_folder_id: string | null
 }
 
 export type Booking = {
@@ -77,7 +81,11 @@ export type MissionMedia = {
   mission_id: string
   uploaded_by: string | null
   kind: MediaKind
+  /** 'supabase' : storage_path = chemin dans le bucket. 'drive' : storage_path = id du fichier Drive. */
+  storage: MediaStorage
   storage_path: string
+  /** Dossier Drive où le fichier a été déposé (médias 'drive' seulement) */
+  drive_folder_id: string | null
   taken_at: string | null
   uploaded_at: string
   size_bytes: number | null
@@ -149,6 +157,7 @@ export type Database = {
       mission_kind: MissionKind
       mission_status: MissionStatus
       media_kind: MediaKind
+      media_storage: MediaStorage
     }
     CompositeTypes: Record<never, never>
   }
