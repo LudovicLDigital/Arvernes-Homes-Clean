@@ -14,6 +14,7 @@ Supabase (gratuit)
 Cloudflare Pages : héberge les fichiers statiques de l'app (main = prod, staging = staging)
  └─ Functions (dossier functions/, petites fonctions serveur, clé service_role) :
      ├─ POST /api/sync-ical    : importe les flux iCal Airbnb / Booking
+     ├─ POST|DELETE /api/drive-media : envoi / suppression de médias dans Google Drive
      └─ GET  /ical/<jeton>.ics : exporte les réservations d'un logement en iCal
 
 Supabase pg_cron ──toutes les 30 min──▶ POST /api/sync-ical (en-tête x-cron-secret)
@@ -109,6 +110,28 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
   page HTML publique, non indexée, active seulement si l'admin l'a activée. Les fichiers restent
   privés : la page génère des URL temporaires (6 h) à chaque ouverture.
 
+## Google Drive voyageurs
+
+- Chaque logement peut avoir un **dossier Drive « voyageurs »** (`properties.drive_folder_id`,
+  saisi en collant l'URL du dossier). S'il existe, l'écran mission propose un sélecteur
+  **Drive voyageur / Dans l'app** (dernier choix mémorisé sur l'appareil).
+- Envoi Drive : le navigateur envoie le fichier à `functions/api/drive-media.ts`, qui le relaie
+  en flux vers l'API Drive (envoi « resumable ») avec le compte Google du manager (OAuth,
+  refresh token en secret Cloudflare), puis crée la ligne `mission_media` (`storage = 'drive'`,
+  `storage_path` = id du fichier Drive, `drive_folder_id` = dossier).
+- **Nom du fichier** = date et heure d'envoi, heure de Paris (`2026-12-07 18h42.mp4`).
+- **Nettoyage à chaque envoi** (`pickDriveFilesToDelete` dans `src/features/media/driveRules.ts`,
+  testé), sur les fichiers envoyés par l'app dans le même dossier :
+  1. les fichiers de la mission en cours ne sont jamais supprimés ;
+  2. la mission précédente (dernier envoi le plus récent) est gardée en entier ;
+  3. l'avant-dernière mission et les plus anciennes : fichiers de plus de **10 jours** supprimés ;
+  4. au plus **2 vidéos** des missions précédentes sont gardées (les plus anciennes partent d'abord).
+  Les fichiers vont dans la **corbeille Drive** (récupérables 30 jours), pas en suppression définitive.
+  Les fichiers déposés à la main dans le dossier ne sont **jamais** touchés.
+- Photos : même traitement qu'avant (réduction + bandeau horodaté). Vidéos : 95 Mo max vers Drive
+  (le fichier transite par Cloudflare, corps de requête limité à 100 Mo), 50 Mo vers Supabase.
+- Le lien « état des lieux » affiche les médias Drive par leur vignette avec un lien vers Drive.
+
 ## Calendrier
 
 - Onglet d'accueil de l'admin. Vues **Jour / Semaine / Mois**, tous les logements d'un coup
@@ -141,7 +164,13 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
 7. **Quota de stockage (1 Go)** : surtout consommé par les vidéos. Surveiller Supabase › Storage.
    Pistes si ça sature : passer les fichiers sur Cloudflare R2 (10 Go gratuits), ou purger les médias
    des missions de plus de N mois.
-8. **Migrations appliquées à la main** (SQL Editor) pour l'instant : penser à les jouer sur staging
+8. **Google Drive** (`functions/api/drive-media.ts`) : la fonction a un accès **complet** au Drive du
+   manager. Seul le serveur peut créer une ligne `storage = 'drive'` (trigger `guard_media_storage`,
+   testé dans `supabase/tests/40_drive_test.sql`) : sinon un prestataire pourrait faire mettre à la
+   corbeille n'importe quel fichier du Drive. Les droits d'envoi / suppression sont revérifiés dans la
+   fonction. Si le refresh token est révoqué ou si l'appli Google est restée en mode « Test »
+   (expiration 7 jours), les envois Drive échouent avec une erreur visible ; l'envoi « Dans l'app » reste possible.
+9. **Migrations appliquées à la main** (SQL Editor) pour l'instant : penser à les jouer sur staging
    puis sur prod au moment du merge.
 
 ## Limites des offres gratuites
@@ -152,6 +181,8 @@ Les gardes de route côté front (`RequireRole`) ne servent qu'à l'affichage : 
 | Supabase Free | Projet **mis en pause après 7 jours sans activité** | Si personne n'utilise l'app une semaine, il faut la relancer depuis le dashboard. |
 | Supabase Free | E-mails d'auth très limités (quelques-uns par heure) | D'où les mots de passe créés par le manager plutôt que des invitations. |
 | Cloudflare Pages Free | 500 builds/mois | Large pour ce projet. |
+| Cloudflare Functions Free | Corps de requête 100 Mo max | Limite les vidéos envoyées vers Drive à 95 Mo. |
+| Google Drive (compte gratuit) | 15 Go partagés avec Gmail et Photos | Le nettoyage automatique et la corbeille (vidée après 30 jours) limitent l'usage. |
 | Cloudflare Functions Free | 100 000 requêtes/jour | Synchro toutes les 30 min = 48/jour + appels Airbnb/Booking à l'export : très large. |
 
 ## Feuille de route

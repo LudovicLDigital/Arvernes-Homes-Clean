@@ -7,8 +7,10 @@
  * ouvrir depuis la messagerie Airbnb / Booking.
  *
  * Les fichiers restent privés : on génère des URL temporaires (6 h) à chaque
- * ouverture de la page.
+ * ouverture de la page. Les fichiers envoyés sur Google Drive sont affichés
+ * par leur vignette Drive, avec un lien vers le fichier dans le dossier partagé.
  */
+import { driveFileUrl, driveThumbnailUrl } from '../../src/features/media/driveRules'
 import { KIND_LABEL } from '../../src/features/missions/missionUtils'
 import { adminClient, type Env } from '../_lib/supabaseAdmin'
 
@@ -71,13 +73,14 @@ export const onRequestGet: PagesFunction<Env, 'token'> = async ({ params, env })
 
   const { data: media } = await db
     .from('mission_media')
-    .select('kind, storage_path, uploaded_at')
+    .select('kind, storage, storage_path, uploaded_at')
     .eq('mission_id', mission.id)
     .order('uploaded_at')
   const files = media ?? []
 
-  const { data: signed } = files.length
-    ? await db.storage.from('mission-media').createSignedUrls(files.map((f) => f.storage_path), URL_SECONDS)
+  const inSupabase = files.filter((f) => f.storage === 'supabase')
+  const { data: signed } = inSupabase.length
+    ? await db.storage.from('mission-media').createSignedUrls(inSupabase.map((f) => f.storage_path), URL_SECONDS)
     : { data: [] }
   const urlByPath = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]))
 
@@ -85,9 +88,13 @@ export const onRequestGet: PagesFunction<Env, 'token'> = async ({ params, env })
   const title = `${KIND_LABEL[mission.kind]} — ${property}`
   const items = files
     .map((f) => {
+      const stamp = `Envoyé le ${esc(DATE_FMT.format(new Date(f.uploaded_at)))}`
+      if (f.storage === 'drive') {
+        const label = f.kind === 'video' ? 'Voir la vidéo sur Google Drive' : 'Voir la photo sur Google Drive'
+        return `<div class="card"><a href="${esc(driveFileUrl(f.storage_path))}"><img src="${esc(driveThumbnailUrl(f.storage_path))}" alt="${label}" loading="lazy" referrerpolicy="no-referrer"></a><div class="stamp">${stamp} · <a href="${esc(driveFileUrl(f.storage_path))}">${label}</a></div></div>`
+      }
       const url = urlByPath.get(f.storage_path)
       if (!url) return ''
-      const stamp = `Envoyé le ${esc(DATE_FMT.format(new Date(f.uploaded_at)))}`
       const tag =
         f.kind === 'video'
           ? `<video src="${esc(url)}#t=0.1" controls playsinline preload="metadata"></video>`

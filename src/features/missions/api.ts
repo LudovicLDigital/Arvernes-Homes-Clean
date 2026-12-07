@@ -12,14 +12,14 @@ import type { Mission, MissionKind, MissionStatus, Profile } from '../../types/d
 // (!nom_de_cle) ; le type MissionWithContext décrit ce que renvoie réellement la requête.
 const MISSION_SELECT = `
   *,
-  property:properties!missions_property_id_fkey(id, name, color, address, notes),
+  property:properties!missions_property_id_fkey(id, name, color, address, notes, drive_folder_id),
   booking:bookings!missions_booking_id_fkey(id, check_in, check_out, guest_name, guests_count, source, status),
   assignee:profiles!missions_assignee_id_fkey(id, full_name)
 `
 
 /** Mission enrichie du logement, de la réservation et du prestataire. */
 export type MissionWithContext = Mission & {
-  property: { id: string; name: string; color: string; address: string | null; notes: string | null } | null
+  property: { id: string; name: string; color: string; address: string | null; notes: string | null; drive_folder_id: string | null } | null
   booking: {
     id: string
     check_in: string

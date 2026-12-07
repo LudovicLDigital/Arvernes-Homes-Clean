@@ -108,6 +108,7 @@ function MissionDetail({ mission, onChanged }: { mission: MissionWithContext; on
       <MediaSection
         missionId={mission.id}
         propertyName={p?.name ?? ''}
+        driveFolderId={p?.drive_folder_id ?? null}
         canAdd={isAdmin || mission.status !== 'done'}
         canDeleteOwn={mission.status !== 'done'}
       />
